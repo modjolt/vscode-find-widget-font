@@ -38,7 +38,7 @@ Nothing from the mod runs until you approve it in your own terminal. The link is
 
 ## What it does and does not do
 
-**The settings.** `editor.find.fontSize` is the size in pixels of the text in the Find and Replace boxes; `0`, the default, keeps the usual 13. `editor.find.fontFamily` is a font such as `Consolas, monospace`, or `editor` for the editor's own font (`editor.fontFamily`); empty, the default, keeps the usual one. Both apply at once, also while the Find box is open, and can be set per language like other editor settings.
+**The settings.** `editor.find.fontSize` is the size in pixels of the text in the Find and Replace boxes; `0`, the default, keeps the usual 13. `editor.find.fontFamily` is a font such as `Consolas, monospace`, or `editor` for the editor's own font (`editor.fontFamily`); empty, the default, keeps the usual one. Both apply at once, also while the Find box is open.
 
 **The boxes grow.** With a larger size the boxes get taller to fit the text, and the Find widget with them, so nothing is cut off. The buttons beside the boxes stay where they are.
 
