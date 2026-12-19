@@ -1,0 +1,16 @@
+{
+  "note": "Selected by the author for this page. A selection is not an approval: publishing needs the person's own approval of the exact plan, in their own terminal.",
+  "approved": [
+    {
+      "file": "evidence/find-widget-font.png",
+      "alt": "VS Code with the find widget font mod: the Find and Replace boxes show value1 and total1 in a large monospace font, the editor's own, with the match count 1 of 11 and the buttons lined up beside them",
+      "approved": true,
+      "size": 97570,
+      "sha256": "f41e489073b63a30a56210b52abbb078f6f1e935264593a7c4ac2e4f0202910c",
+      "record": {
+        "content": "77132b5a15d01dd9e44ce3adf2b21ab60752480e2e49ca612db4967e58c73d19",
+        "date": "2026-12-19"
+      }
+    }
+  ]
+}

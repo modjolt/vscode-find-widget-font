@@ -1,0 +1,131 @@
+diff --git a/src/vs/editor/common/config/editorOptions.ts b/src/vs/editor/common/config/editorOptions.ts
+index cb8bc9735bc8a6e51c632d1d68cd0d7f7ab1a0af..3a37c4560c746d2bdea8f3a6464b042c5cbfc028 100644
+--- a/src/vs/editor/common/config/editorOptions.ts
++++ b/src/vs/editor/common/config/editorOptions.ts
+@@ -1844,6 +1844,16 @@ export interface IEditorFindOptions {
+ 	 * Controls how the replace widget search history should be stored
+ 	 */
+ 	replaceHistory?: 'never' | 'workspace';
++	/**
++	 * @internal
++	 * The font size of the find and replace boxes; 0 keeps the default.
++	 */
++	fontSize?: number;
++	/**
++	 * @internal
++	 * The font family of the find and replace boxes; empty keeps the default.
++	 */
++	fontFamily?: string;
+ }
+ 
+ /**
+@@ -1865,6 +1875,8 @@ class EditorFind extends BaseEditorOption<EditorOption.find, IEditorFindOptions,
+ 			closeOnResult: false,
+ 			history: 'workspace',
+ 			replaceHistory: 'workspace',
++			fontSize: 0,
++			fontFamily: '',
+ 		};
+ 		super(
+ 			EditorOption.find, 'find', defaults,
+@@ -1942,6 +1954,18 @@ class EditorFind extends BaseEditorOption<EditorOption.find, IEditorFindOptions,
+ 					default: defaults.findOnType,
+ 					description: nls.localize('find.findOnType', "Controls whether the Find Widget should search as you type.")
+ 				},
++				'editor.find.fontSize': {
++					type: 'number',
++					default: defaults.fontSize,
++					minimum: 0,
++					maximum: 100,
++					markdownDescription: nls.localize('find.fontSize', "Controls the font size, in pixels, of the text in the Find and Replace boxes. `0` keeps the default size. The boxes grow to fit.")
++				},
++				'editor.find.fontFamily': {
++					type: 'string',
++					default: defaults.fontFamily,
++					markdownDescription: nls.localize('find.fontFamily', "Controls the font family of the text in the Find and Replace boxes, such as `Consolas, monospace`. Empty keeps the default font; `editor` uses the editor's font (`#editor.fontFamily#`).")
++				},
+ 			}
+ 		);
+ 	}
+@@ -1966,6 +1990,8 @@ class EditorFind extends BaseEditorOption<EditorOption.find, IEditorFindOptions,
+ 			closeOnResult: boolean(input.closeOnResult, this.defaultValue.closeOnResult),
+ 			history: stringSet<'never' | 'workspace'>(input.history, this.defaultValue.history, ['never', 'workspace']),
+ 			replaceHistory: stringSet<'never' | 'workspace'>(input.replaceHistory, this.defaultValue.replaceHistory, ['never', 'workspace']),
++			fontSize: EditorIntOption.clampedInt(input.fontSize, this.defaultValue.fontSize, 0, 100),
++			fontFamily: EditorStringOption.string(input.fontFamily, this.defaultValue.fontFamily),
+ 		};
+ 	}
+ }
+diff --git a/src/vs/editor/contrib/find/browser/findWidget.css b/src/vs/editor/contrib/find/browser/findWidget.css
+index 4a519e0031e7c78548bc01428624b0f2260862e9..1aac5c49f08bbdca2f160dc693834ecc92629986 100644
+--- a/src/vs/editor/contrib/find/browser/findWidget.css
++++ b/src/vs/editor/contrib/find/browser/findWidget.css
+@@ -59,6 +59,19 @@
+ 	font-size: 13px;
+ }
+ 
++/* editor.find.fontSize and editor.find.fontFamily */
++.monaco-editor .find-widget .monaco-findInput .monaco-inputbox .input,
++.monaco-editor .find-widget .monaco-findInput .monaco-inputbox .mirror {
++	font-size: var(--find-widget-font-size, 13px);
++	font-family: var(--find-widget-font-family, inherit);
++}
++
++/* a set size: lines as tall as the text needs, so the boxes grow to fit it */
++.monaco-editor .find-widget.custom-font-size .monaco-findInput .monaco-inputbox .input,
++.monaco-editor .find-widget.custom-font-size .monaco-findInput .monaco-inputbox .mirror {
++	line-height: 1.35;
++}
++
+ .monaco-editor .find-widget > .find-part,
+ .monaco-editor .find-widget > .replace-part {
+ 	margin: 3px 25px 0 17px;
+diff --git a/src/vs/editor/contrib/find/browser/findWidget.ts b/src/vs/editor/contrib/find/browser/findWidget.ts
+index 674625c25156ca94f65a940eda4602c344e84c27..23c624137d96d77e63e556f934b7b24267d3ffae 100644
+--- a/src/vs/editor/contrib/find/browser/findWidget.ts
++++ b/src/vs/editor/contrib/find/browser/findWidget.ts
+@@ -225,8 +225,13 @@ export class FindWidget extends Widget implements IOverlayWidget, IVerticalSashL
+ 					this._removeViewZone();
+ 				}
+ 			}
++
++			if (e.hasChanged(EditorOption.find) || e.hasChanged(EditorOption.fontInfo)) {
++				this._applyFont();
++			}
+ 		}));
+ 		this.updateAccessibilitySupport();
++		this._applyFont();
+ 		this._register(this._codeEditor.onDidChangeCursorSelection(() => {
+ 			if (this._isVisible) {
+ 				this._updateToggleSelectionFindButton();
+@@ -1331,6 +1336,30 @@ export class FindWidget extends Widget implements IOverlayWidget, IVerticalSashL
+ 		}));
+ 	}
+ 
++	/** The font of the Find and Replace boxes: editor.find.fontSize and editor.find.fontFamily. */
++	private _applyFont(): void {
++		const { fontSize, fontFamily } = this._codeEditor.getOption(EditorOption.find);
++		const family = fontFamily.trim() === 'editor' ? this._codeEditor.getOption(EditorOption.fontInfo).fontFamily : fontFamily.trim();
++		if (fontSize > 0) {
++			this._domNode.style.setProperty('--find-widget-font-size', `${fontSize}px`);
++		} else {
++			this._domNode.style.removeProperty('--find-widget-font-size');
++		}
++		this._domNode.classList.toggle('custom-font-size', fontSize > 0);
++		if (family) {
++			this._domNode.style.setProperty('--find-widget-font-family', family);
++		} else {
++			this._domNode.style.removeProperty('--find-widget-font-family');
++		}
++
++		// The boxes grow or shrink to fit the text, and the widget with them
++		this._findInput.inputBox.layout();
++		this._replaceInput.inputBox.layout();
++		if (this._tryUpdateHeight() && this._isVisible) {
++			this._showViewZone();
++		}
++	}
++
+ 	private updateAccessibilitySupport(): void {
+ 		const value = this._codeEditor.getOption(EditorOption.accessibilitySupport);
+ 		this._findInput.setFocusInputOnOptionClick(value !== AccessibilitySupport.Enabled);
