@@ -16,6 +16,14 @@ The text you type into the Find and Replace boxes of [VS Code](https://github.co
 
 [200 people asked for this](https://github.com/microsoft/vscode/issues/101064), in a request open since June 2020 (counted on 2026-12-19).
 
+**Get it.** Code - OSS 1.151.0 with this mod, next to your VS Code (your settings and extensions are not touched). On Linux x64:
+
+```bash
+curl -fsSL https://github.com/modjolt/vscode-find-widget-font/releases/download/v1/code-oss-find-widget-font-linux-x64.tar.gz | tar xz && ./VSCode-linux-x64/code-oss
+```
+
+[All downloads](https://github.com/modjolt/vscode-find-widget-font/releases/latest): Linux x64, macOS (Intel; on Apple silicon it runs through Rosetta 2) and Windows x64. It is Code - OSS, not Microsoft's build: no Microsoft branding, telemetry or extension marketplace.
+
 **Asked for in** [vscode #101064](https://github.com/microsoft/vscode/issues/101064).
 
 ## Install
